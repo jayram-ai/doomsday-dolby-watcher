@@ -1,7 +1,7 @@
 import json
 import os
 import re
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import requests
 from playwright.sync_api import sync_playwright
@@ -9,6 +9,7 @@ from playwright.sync_api import sync_playwright
 TARGET_DATE = "20261217"
 URL = f"https://in.bookmyshow.com/cinemas/hyderabad/allu-cinemas-kokapet/buytickets/ALUC/{TARGET_DATE}"
 STATE_FILE = Path("seen_dolby_shows.json")
+IST = timezone(timedelta(hours=5, minutes=30))
 
 TELEGRAM_BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 TELEGRAM_CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
@@ -22,6 +23,10 @@ STOP_MARKERS = (
     "upcoming movies in hyderabad",
     "movies in 4dx",
 )
+
+
+def now_ist() -> str:
+    return datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S IST")
 
 
 def load_seen() -> set[str]:
@@ -123,9 +128,9 @@ def main() -> None:
             seen.add(show)
             send_telegram(f"ALLU Cinemas Dolby Cinema Live (Dec 17)!\n\n{show}\n\nBook now: {URL}")
         save_seen(seen)
-        print(f"Sent {len(new_shows)} alert(s).")
+        print(f"[{now_ist()}] Sent {len(new_shows)} alert(s).")
     else:
-        print(f"[{datetime.utcnow().isoformat()}] No new Dolby Cinema shows ({len(found)} matched).")
+        print(f"[{now_ist()}] No new Dolby Cinema shows ({len(found)} matched).")
 
 
 if __name__ == "__main__":
